@@ -188,4 +188,28 @@ class GitSyncTest {
         assertEquals("bleibt", File(dir, "inbox/Lokal.md").readText())
         assertTrue(GitSync.isRepo(dir))
     }
+
+    @Test fun staleIndexLockFromKilledSyncIsCleared() {
+        val lock = File(phone.repository.directory, "index.lock").apply { writeText("") }
+        lock.setLastModified(System.currentTimeMillis() - 10 * 60_000L)
+        write(phone, "inbox/Idee.md", "Hallo")
+        GitSync.syncRepo(phone, null, phoneId)
+        assertFalse(lock.exists())
+        GitSync.syncRepo(mac, null, macId)
+        assertEquals("Hallo", read(mac, "inbox/Idee.md"))
+    }
+
+    @Test fun freshIndexLockIsLeftAlone() {
+        val lock = File(phone.repository.directory, "index.lock").apply { writeText("") }
+        GitSync.clearStaleIndexLock(phone.repository)
+        assertTrue(lock.exists())
+    }
+
+    @Test fun errorShowsTheCause() {
+        assertEquals(
+            "Exception caught during execution of add command: Cannot lock /x/.git/index",
+            GitSync.withCause("Exception caught during execution of add command", "Cannot lock /x/.git/index"),
+        )
+        assertEquals("Push rejected: X", GitSync.withCause("Push rejected: X", "Push rejected: X"))
+    }
 }

@@ -235,11 +235,23 @@ object GitSync {
     }
 
     internal fun commitAll(git: Git, id: PersonIdent, message: String) {
+        clearStaleIndexLock(git.repository)
         git.add().addFilepattern(".").call()
         git.add().addFilepattern(".").setUpdate(true).call()
         val s = git.status().call()
         if (s.added.isEmpty() && s.changed.isEmpty() && s.removed.isEmpty()) return
         git.commit().setMessage(message).setAuthor(id).setCommitter(id).call()
+    }
+
+    /**
+     * A sync killed mid-way (app closed, phone off) leaves `.git/index.lock` behind, and every later
+     * `git add` fails with "Exception caught during execution of add command". KYN's own operations run
+     * one at a time under [mutex], so an old lock belongs to no running KYN operation. A fresh one is
+     * left alone: another git tool on the phone might be working on the vault right now.
+     */
+    internal fun clearStaleIndexLock(repo: Repository, maxAgeMs: Long = 5 * 60_000L, now: Long = System.currentTimeMillis()) {
+        val lock = File(repo.directory, "index.lock")
+        if (lock.isFile && now - lock.lastModified() > maxAgeMs) lock.delete()
     }
 
     /** Commit leftovers (e.g. edits from Obsidian Android), fetch, merge, push. */
@@ -371,7 +383,11 @@ object GitSync {
                 .containsMatchIn(all) -> ctx.getString(R.string.err_offline)
             Regex("not found|404", RegexOption.IGNORE_CASE).containsMatchIn(all) ->
                 ctx.getString(R.string.err_repo_not_found, withoutCredentials(Prefs.load(ctx).repoUrl), raw)
-            else -> e.message ?: e.javaClass.simpleName
+            else -> withCause(e.message ?: e.javaClass.simpleName, raw)
         }
     }
+
+    /** JGit wraps the real reason ("Cannot lock …", "… (Permission denied)") in a generic message. */
+    internal fun withCause(message: String, cause: String) =
+        if (cause == message || message.contains(cause)) message else "$message: $cause"
 }
