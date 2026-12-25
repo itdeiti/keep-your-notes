@@ -533,7 +533,7 @@ private fun ConflictBanner(original: String, vm: AppVM) {
 
 /** Repeat rule for the task in the current line (Tasks plugin syntax, labels in the app language). */
 @Composable
-private fun RecurDialog(onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+internal fun RecurDialog(onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     val res = LocalContext.current.resources
     var whenDone by remember { mutableStateOf(false) }
     AlertDialog(

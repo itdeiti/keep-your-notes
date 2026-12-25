@@ -131,6 +131,13 @@
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".DoneReceiver" android:exported="false" />
+        <receiver android:name=".PostponeReceiver" android:exported="false" />
+        <activity
+            android:name=".PostponeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.postpone"
+            android:theme="@style/QuickTask" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

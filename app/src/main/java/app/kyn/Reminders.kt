@@ -80,7 +80,7 @@ object Reminders {
         prefs.edit().putStringSet("ids", ids.map { it.toString() }.toSet()).apply()
     }
 
-    fun notify(ctx: Context, id: Int, path: String, line: String, text: String) {
+    fun notify(ctx: Context, id: Int, path: String, line: String, text: String, silent: Boolean = false) {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(
             ctx, id,
@@ -99,7 +99,10 @@ object Reminders {
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setSilent(silent)
             .addAction(0, ctx.getString(R.string.reminder_done), done)
+            .addAction(0, ctx.getString(R.string.reminder_in_1_hour), Postpone.hourIntent(ctx, id, path, line))
+            .addAction(0, ctx.getString(R.string.reminder_change), Postpone.dialogIntent(ctx, id, path, line))
             .let { AppLock.hideOnLockScreen(ctx, it, CHANNEL, ctx.getString(R.string.reminder_due)) }
             .build()
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
@@ -114,22 +117,31 @@ object Reminders {
     suspend fun toggle(ctx: Context, path: String, line: String, onlyOpen: Boolean = false) {
         val open = Markdown.TASK.find(line)?.groupValues?.get(2) == " "
         if (onlyOpen && !open) return
-        // under the git lock: a running sync (merge, conflict copies) must not overwrite the tick
-        val written = GitSync.exclusive {
+        if (!rewrite(ctx, path, line) { text, i -> Markdown.toggleTaskLine(text, i) }) return
+        val what = Markdown.stripTaskMeta(line.substringAfter("] "))
+        afterRewrite(ctx, ctx.getString(if (open) R.string.commit_done else R.string.commit_reopened, what))
+    }
+
+    /**
+     * Change the note [path] with [edit] (file text, index of the task [line]); false if the line is not there.
+     * Under the git lock: a running sync (merge, conflict copies) must not overwrite the change.
+     */
+    internal suspend fun rewrite(ctx: Context, path: String, line: String, edit: (String, Int) -> String): Boolean =
+        GitSync.exclusive {
             val f = Vault.safeFile(Vault.dir(ctx), path) ?: return@exclusive false
             if (!f.exists()) return@exclusive false
             val text = f.readText()
             val idx = text.split("\n").indexOfFirst { it.trimEnd('\r') == line }
             if (idx < 0) return@exclusive false
-            f.writeText(Markdown.toggleTaskLine(text, idx))
+            f.writeText(edit(text, idx))
             true
         }
-        if (!written) return
-        // widgets and alarms first, so the tick shows right away; the commit may wait for a running sync
+
+    /** Widgets and alarms first, so the change shows right away; the commit may wait for a running sync. */
+    internal suspend fun afterRewrite(ctx: Context, message: String) {
         runCatching { NotesWidget.refresh(ctx) }
         runCatching { rescan(ctx) }
-        val what = Markdown.stripTaskMeta(line.substringAfter("] "))
-        GitSync.commit(ctx, ctx.getString(if (open) R.string.commit_done else R.string.commit_reopened, what))
+        GitSync.commit(ctx, message)
         SyncWorker.enqueue(ctx)
     }
 }

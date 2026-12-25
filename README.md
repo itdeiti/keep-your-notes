@@ -19,7 +19,7 @@ Quick capture like Keep, but no cloud account and no lock-in: notes are plain `.
 - **Capture fast** – home-screen widgets for a quick note, a checklist, dictation and a task with reminder; share a web page, a quote or selected text from any app.
 - **Keep-style list** – the whole vault as cards, newest first, pinned on top, with search, tag chips and folder filter.
 - **Markdown editor** – highlighting, toolbar, list continuation, nested lists, tables, and a read view with tappable checkboxes and links (`https://…`, `[[wiki links]]`, relative `.md` links).
-- **Tasks and reminders** – due dates, reminders and recurring tasks in the [Obsidian Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) format, a task overview (overdue, today, next 7 days …) and "Erledigt" right from the notification.
+- **Tasks and reminders** – due dates, reminders and recurring tasks in the [Obsidian Tasks](https://github.com/obsidian-tasks-group/obsidian-tasks) format, a task overview (overdue, today, next 7 days …) and done, postpone or repeat right from the notification.
 - **Configurable widgets** – a note list and a task list (grouped by due date), each limited to (or hiding) any mix of folders, tags and single notes; tick tasks right on the home screen.
 - **Web clipping** – shared pages are reduced to the article (Firefox reader mode) and converted to Markdown, like the Obsidian Web Clipper.
 - **Git sync that survives conflicts** – every save is a commit (works offline), push when online, pull on start and every 3 hours; a conflict never loses text but leaves a visible conflict copy.
@@ -63,6 +63,7 @@ Tasks use the Obsidian Tasks/Reminder format:
 ```
 
 - A task with only `📅` reminds at the default time (09:00, configurable). "Done" in the notification ticks the task (`✅ date`), commits and pushes.
+- "In 1 hour" in the notification postpones the reminder right away. "Change …" offers 1 or 3 hours, tomorrow, a week or any date and time, and sets or removes a repeat rule. The new time is written to the task (`⏰`); `📅` moves along if it would lie before the reminder. Postponing a recurring task moves only this occurrence, as a single task; the series goes on as planned (rules with `when done` move as a whole).
 - Ticking a recurring task (editor, overview, widget or notification) adds the next occurrence above it with all dates (`📅 ⏳ 🛫 ⏰`) moved; unticking right after removes it again.
 - Rules: `every [N] day(s)/week(s)/month(s)/year(s)`, `every weekday`, `every monday, friday`, `every 2 weeks on monday`, each optionally with `when done` (counts from the day it was ticked). 🔁 in the toolbar sets the rule for the current line.
 - Task overview (☑ in the list): every open task of the vault grouped as "Overdue", "Today", "Next 7 days", "Later" and "No date". The date comes from `📅`, else `⏳`, else `⏰`; tasks in code blocks are skipped.
@@ -253,7 +254,7 @@ Stack: Kotlin, Jetpack Compose (Material 3, dynamic colors), JGit 5.13 (last Jav
 | `Vault.kt` | reading/writing notes, frontmatter, storage location |
 | `Markdown.kt`, `MarkdownView.kt` | highlighting, rendering, link handling, editing helpers, read view |
 | `Clipper.kt` | share parsing, page download, HTML → Markdown |
-| `Reminders.kt`, `Recurrence.kt`, `Tasks.kt` | alarms and notifications, 🔁 rules, task overview |
+| `Reminders.kt`, `Postpone.kt`, `Recurrence.kt`, `Tasks.kt` | alarms and notifications, 🔁 rules, task overview |
 | `QuickTask.kt`, `QuickNote.kt`, `WidgetConfig.kt`, `Background.kt` | widgets, widget settings, app start, sync worker |
 | `AppLock.kt`, `LockUi.kt` | PIN logic and screens |
 | `AppVM.kt`, `Screens.kt`, `Theme.kt` | UI state, screens, theme |

@@ -63,6 +63,16 @@
     <string name="channel_reminders">Erinnerungen</string>
     <string name="reminder_due">Aufgabe fällig</string>
     <string name="reminder_done">Erledigt</string>
+    <string name="reminder_in_1_hour">In 1 Std.</string>
+    <string name="reminder_in_3_hours">In 3 Std.</string>
+    <string name="reminder_next_week">In einer Woche</string>
+    <string name="reminder_change">Ändern …</string>
+    <string name="reminder_again">Erneut erinnern</string>
+    <string name="reminder_postponed">Erinnerung verschoben · %1$s</string>
+    <string name="reminder_repeats">Wiederholt sich %1$s</string>
+    <string name="reminder_repeats_not">Wiederholt sich nicht mehr</string>
+    <string name="reminder_in_past">Dieser Zeitpunkt ist schon vorbei</string>
+    <string name="reminder_change_failed">Aufgabe wurde inzwischen geändert, bitte Notiz öffnen</string>
     <string name="channel_sync">Synchronisierung</string>
     <string name="conflict_title_one">Konflikt: %1$s</string>
     <plurals name="conflict_title_many">
@@ -99,6 +109,8 @@
     <string name="commit_done">Erledigt: %1$s</string>
     <string name="commit_reopened">Wieder offen: %1$s</string>
     <string name="commit_task">Aufgabe: %1$s</string>
+    <string name="commit_postponed">Erinnerung verschoben: %1$s</string>
+    <string name="commit_repeat">Wiederholung: %1$s</string>
 
     <string name="vault_moving">Verschiebe Vault …</string>
     <plurals name="vault_moved_leftover">
