@@ -313,6 +313,11 @@ object Vault {
         if (!tmp.renameTo(f)) { tmp.delete(); error("Could not save $path") }
     }
 
+    /** Title for a note without one: its first line with text, without Markdown and task markers. */
+    fun titleFrom(body: String): String =
+        body.lineSequence().map { Markdown.stripTaskMeta(it.replace(Markdown.LIST, "").trimStart('#', ' ')) }
+            .firstOrNull { it.isNotBlank() }.orEmpty().take(40)
+
     /** Free path like "inbox/Einkauf.md", "inbox/Einkauf 2.md". */
     fun uniquePath(root: File, folder: String, title: String): String {
         var name = title.replace(Regex("""[\\/:*?"<>|#^\[\]\n]"""), "").trim().take(80)

@@ -78,4 +78,10 @@
     <string name="widgetcfg_order">Reihenfolge</string>
     <string name="widgetcfg_order_overdue_first">Überfällige zuerst</string>
     <string name="widgetcfg_order_upcoming_first">Nächste fällige zuerst, dann überfällige</string>
+
+    <!-- Schnellnotiz-Dialog -->
+    <string name="quicknote_title">Neue Notiz</string>
+    <string name="quicknote_placeholder">Was möchtest du festhalten?</string>
+    <string name="quicknote_save">Speichern</string>
+    <string name="quicknote_saved">Notiz in der Inbox gespeichert</string>
 </resources>

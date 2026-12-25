@@ -426,9 +426,7 @@ class AppVM(app: Application) : AndroidViewModel(app) {
             path = Conflicts.copyPath(path)
             status = ctx.getString(R.string.editor_changed_meanwhile)
         } else if (path == null) {
-            val first = body.lineSequence().map { Markdown.stripTaskMeta(it.replace(Markdown.LIST, "").trimStart('#', ' ')) }
-                .firstOrNull { it.isNotBlank() }.orEmpty().take(40)
-            path = Vault.uniquePath(root, edFolder, title.ifBlank { first })
+            path = Vault.uniquePath(root, edFolder, title.ifBlank { Vault.titleFrom(body) })
         } else if (title.isNotBlank() && title != titleOf(path)) {
             val np = Vault.uniquePath(root, path.substringBeforeLast('/', ""), title)
             if (File(root, path).renameTo(File(root, np))) path = np

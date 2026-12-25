@@ -14,7 +14,8 @@ import java.time.LocalTime
 /**
  * Task list widget: every open task of the vault (or of the folders, tags and notes chosen in its
  * settings), grouped like the task overview (group order set in its settings) and sorted by due date. The checkbox ticks the task
- * without opening the app, the text opens the note, ＋ opens the quick task dialog.
+ * without opening the app, the text opens the note, ＋ opens the quick task dialog,
+ * ✎ the quick note dialog.
  */
 class TasksWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
@@ -113,6 +114,7 @@ class TasksWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
                 ),
             )
+            v.setOnClickPendingIntent(R.id.wt_note, QuickNote.newNote(ctx))
             v.setOnClickPendingIntent(R.id.wt_new, TaskWidget.newTask(ctx))
             v.setOnClickPendingIntent(
                 R.id.wt_title,

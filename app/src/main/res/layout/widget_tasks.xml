@@ -12,12 +12,22 @@
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/wt_note"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/quicknote_title"
+            android:gravity="center"
+            android:text="✎"
+            android:textColor="@color/widget_fg"
+            android:textSize="20sp" />
+
+        <TextView
             android:id="@+id/wt_title"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center_vertical"
-            android:paddingStart="8dp"
+            android:paddingStart="4dp"
             android:text="@string/widget_tasks_title"
             android:textColor="@color/widget_fg"
             android:textSize="16sp"

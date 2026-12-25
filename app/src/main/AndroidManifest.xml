@@ -121,6 +121,14 @@
             android:theme="@style/QuickTask"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
+        <activity
+            android:name=".QuickNoteActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.quicknote"
+            android:theme="@style/QuickTask"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".DoneReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">

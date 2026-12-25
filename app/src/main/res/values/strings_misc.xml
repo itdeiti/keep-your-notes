@@ -88,4 +88,10 @@
     <string name="widgetcfg_order">Order</string>
     <string name="widgetcfg_order_overdue_first">Overdue first</string>
     <string name="widgetcfg_order_upcoming_first">Next due first, overdue after</string>
+
+    <!-- quick note dialog -->
+    <string name="quicknote_title">New note</string>
+    <string name="quicknote_placeholder">What is on your mind?</string>
+    <string name="quicknote_save">Save</string>
+    <string name="quicknote_saved">Note saved to inbox</string>
 </resources>
